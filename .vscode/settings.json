@@ -1,0 +1,21 @@
+{
+    "sqltools.connections": [
+        {
+            "mysqlOptions": {
+                "authProtocol": "default",
+                "enableSsl": "Disabled"
+            },
+            "ssh": "Disabled",
+            "previewLimit": 50,
+            "server": "localhost",
+            "port": 33060,
+            "driver": "MySQL",
+            "name": "website",
+            "database": "cozy_nook_rentals",
+            "username": "root",
+            "password": "@Ma0651605054",
+            "connectionTimeout": 40
+        }
+    ],
+    "liveServer.settings.port": 5501
+}

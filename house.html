@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <title>Available Houses | Cozy Nook</title>
+</head>
+<body>
+    <nav class="nav-bar">
+        <div class="logo">
+            <i class="fa-solid fa-house" style="font-size: 40px;"></i>
+            <h1>The Cozy Nook</h1>
+        </div>
+        <div class="nav-btns" id="nav-buttons">
+            <a href="home.html"><button class="join">Home</button></a>
+            <a href="login.html"><button class="login">login</button></a>
+        </div>
+    </nav>
+
+    <section class="dashboard-container">
+        <h2>Available Houses</h2>
+        <p class="subtitle">Find your perfect rental home</p>
+        <div class="filters-section">
+            <div class="search-box">
+                <input type="text" id="search-input" placeholder="Search by house number, title, or type...">
+                <i class="fas fa-search"></i>
+            </div>
+            <div class="filter-options">
+                <select id="type-filter">
+                    <option value="">All Types</option>
+                    <option value="Single Room">Single Room</option>
+                    <option value="Bedsitter">Bedsitter</option>
+                    <option value="Studio">Studio</option>
+                    <option value="1 Bedroom">1 Bedroom</option>
+                    <option value="2 Bedrooms">2 Bedrooms</option>
+                    <option value="3 Bedrooms">3 Bedrooms</option>
+                </select>
+                <select id="price-filter">
+                    <option value="">Any Price</option>
+                    <option value="0-500">$0 - $500</option>
+                    <option value="500-700">$500 - $700</option>
+                    <option value="700-900">$700 - $900</option>
+                    <option value="900-1200">$900 - $1,200</option>
+                    <option value="1200-2000">$1,200+</option>
+                </select>
+                <select id="floor-filter">
+                    <option value="">Any Floor</option>
+                    <option value="1st">1st Floor</option>
+                    <option value="2nd">2nd Floor</option>
+                    <option value="3rd">3rd Floor</option>
+                    <option value="4th">4th Floor</option>
+                </select>
+                <button id="reset-filters" class="filter-btn">Reset Filters</button>
+            </div>
+        </div>
+
+        <div id="loading-indicator" class="loading">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Loading houses...</p>
+        </div>
+
+        <div class="dashboard-grid" id="houses-grid">
+            <!-- Houses will be loaded here by JavaScript -->
+        </div>
+
+        <div id="no-results" class="no-results" style="display: none;">
+            <i class="fas fa-home" style="font-size: 50px; margin-bottom: 20px;"></i>
+            <h3>No houses found</h3>
+            <p>Try adjusting your search filters</p>
+        </div>
+    </section>
+
+    <div id="booking-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h3>Book This House</h3>
+            <div id="modal-house-details"></div>
+            <div class="modal-actions">
+                <button id="confirm-booking" class="book-btn">Confirm Booking</button>
+                <button id="cancel-booking" class="cancel-btn">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="houses.js"></script>
+</body>
+</html>

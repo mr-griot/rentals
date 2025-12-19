@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <title>Register - Cozy Nook</title>
+</head>
+<body>
+    <form action="php/register.php" method="post" class="form" id="registerForm">
+        <nav class="nav-bar">
+            <div class="logo">
+                <i class="fa-solid fa-house" style="font-size: 40px;"></i>
+                <h1>The Cozy Nook</h1>
+            </div>
+            <div class="nav-btns">
+                <a href="house.html"><button type="button" class="join">Explore</button></a>
+                <a href="login.html"><button type="button" class="login">Login</button></a>
+            </div>
+        </nav>
+
+        <div class="login-container">
+            <div class="header">
+                <h1>Register</h1>
+                <div id="error-message" style="display: none;"></div>
+            </div>
+            <div class="inputs">
+                <div class="input-form">
+                    <label for="full_name">Full Name</label>
+                    <input type="text" id="full_name" name="full_name" required placeholder="Your full name">
+                </div>
+                
+                <div class="input-form">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required placeholder="Your email">
+                </div>
+                <div class="input-form">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required placeholder="Create password" minlength="6">
+                </div>
+                <div class="input-form">
+                    <label for="confirm_password">Confirm Password</label>
+                    <input type="password" id="confirm_password" name="confirm_password" required placeholder="Confirm password" minlength="6">
+                </div>
+            </div>
+            <div class="btn-container">
+                <button type="submit" name="submit">Register</button>
+            </div>
+            <div class="others">
+                <a href="login.html">Already have an account? Login here</a>
+            </div>
+        </div>
+    </form>
+    <script>
+        // Show error message from URL parameters
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const error = urlParams.get('error');
+            
+            if (error) {
+                const errorMessages = {
+                    'password_mismatch': 'Passwords do not match!',
+                    'email_exists': 'Email already exists!',
+                    'registration_failed': 'Registration failed. Please try again.'
+                };
+                
+                const errorMessage = errorMessages[error] || 'An error occurred.';
+                const errorDiv = document.getElementById('error-message');
+                errorDiv.textContent = errorMessage;
+                errorDiv.style.display = 'block';
+                errorDiv.style.color = 'red';
+                errorDiv.style.marginBottom = '15px';
+                errorDiv.style.padding = '10px';
+                errorDiv.style.background = '#ffe6e6';
+                errorDiv.style.borderRadius = '5px';
+            }
+        });
+
+        // Client-side validation
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirm_password').value;
+            
+            if (password !== confirmPassword) {
+                e.preventDefault();
+                alert('Passwords do not match!');
+                return false;
+            }
+            
+            if (password.length < 6) {
+                e.preventDefault();
+                alert('Password must be at least 6 characters long!');
+                return false;
+            }
+            
+            return true;
+        });
+    </script>
+</body>
+</html>

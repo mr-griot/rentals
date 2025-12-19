@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <title>Tenant Dashboard | Cozy Nook</title>
+</head>
+
+<body>
+<nav class="nav-bar2">
+    <div class="logo2">
+        <i class="fa-solid fa-house" style="font-size: 40px;"></i>
+        <h1>The Cozy Nook</h1>
+    </div>
+    <div class="nav-btns">
+        <a href="house.html"><button type="button" class="join">Available Houses</button></a>
+        <button type="button" class="login" onclick="toggleComplaintForm()">File Complaint</button>
+        <button type="button" class="login" onclick="toggleMessages()">Messages</button>
+        <button type="button" class="login" onclick="logout()">Logout</button>
+    </div>
+</nav>
+
+<section class="dashboard-container">
+    <h2>Welcome, <span id="tenantName">Tenant</span></h2>
+    <p class="subtitle">Here is your current rental information</p>
+
+    <div class="dashboard-grid">
+        <div class="info-card">
+            <i class="fa-solid fa-door-closed icon"></i>
+            <h3>House Number</h3>
+            <p id="houseNumberDisplay">Loading...</p>
+        </div>
+
+        <div class="info-card">
+            <i class="fa-solid fa-money-bill icon"></i>
+            <h3>Rent</h3>
+            <progress id="rent" value="0" max="100"></progress>
+            <span id="rentText">$0/$0 (0%)</span>
+        </div>
+
+        <div class="info-card">
+            <i class="fa-solid fa-wifi icon"></i>
+            <h3>WiFi</h3>
+            <progress id="wifi" value="0" max="100"></progress>
+            <span id="wifiText">$0/$0 (0%)</span>
+        </div>
+
+        <div class="info-card">
+            <i class="fa-solid fa-faucet icon"></i>
+            <h3>Water Bill</h3>
+            <progress id="water" value="0" max="100"></progress>
+            <span id="waterText">$0/$0 (0%)</span>
+        </div>
+
+        <div class="info-card">
+            <i class="fa-solid fa-recycle icon"></i>
+            <h3>Garbage Fee</h3>
+            <progress id="garbage" value="0" max="100"></progress>
+            <span id="garbageText">$0/$0 (0%)</span>
+        </div>
+    </div>
+</section>
+
+<!-- Complaint Form -->
+<div id="complaint-card" class="form-card" style="display: none;">
+    <h3><i class="fa-solid fa-comment-dots"></i> Submit a Complaint</h3>
+    <form id="complaintForm" class="complaints-form">
+        <div class="input-form">
+            <label>Complaint Title</label>
+            <input type="text" name="title" required placeholder="Leakage, Noise, Broken Door...">
+        </div>
+        <div class="input-form">
+            <label>Description</label>
+            <textarea name="description" required placeholder="Explain the issue in detail..." rows="5"></textarea>
+        </div>
+        <div class="btn-container">
+            <button type="button" class="cancel-btn" onclick="toggleComplaintForm()">Cancel</button>
+            <button type="submit" class="join">Submit Complaint</button>
+        </div>
+    </form>
+</div>
+
+<!-- Messages Section -->
+<div id="messages-card" class="form-card" style="display: none;">
+    <h3><i class="fa-solid fa-envelope"></i> Messages from Admin</h3>
+    <div id="messages-list">
+        <!-- Messages will be loaded here -->
+    </div>
+    <div class="btn-container">
+        <button type="button" class="cancel-btn" onclick="toggleMessages()">Close</button>
+    </div>
+</div>
+
+<script>
+    function toggleComplaintForm() {
+        const complaintCard = document.getElementById('complaint-card');
+        const messagesCard = document.getElementById('messages-card');
+        
+        if (complaintCard.style.display === 'none' || complaintCard.style.display === '') {
+            complaintCard.style.display = 'block';
+            messagesCard.style.display = 'none';
+        } else {
+            complaintCard.style.display = 'none';
+        }
+    }
+
+    function toggleMessages() {
+        const messagesCard = document.getElementById('messages-card');
+        const complaintCard = document.getElementById('complaint-card');
+        
+        if (messagesCard.style.display === 'none' || messagesCard.style.display === '') {
+            messagesCard.style.display = 'block';
+            complaintCard.style.display = 'none';
+            loadMessages();
+        } else {
+            messagesCard.style.display = 'none';
+        }
+    }
+
+    // Fetch and update tenant dashboard data
+    function fetchTenantData() {
+        fetch('php/get_tenant_data.php')
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                // Update tenant name and house number
+                document.getElementById('tenantName').textContent = data.tenant_name;
+                document.getElementById('houseNumberDisplay').textContent = data.house_number;
+                
+                // Update progress bars and text
+                updateProgressBar('rent', data.rent_paid, data.rent_amount, data.rent_percentage);
+                updateProgressBar('wifi', data.wifi_paid, data.wifi_amount, data.wifi_percentage);
+                updateProgressBar('water', data.water_paid, data.water_amount, data.water_percentage);
+                updateProgressBar('garbage', data.garbage_paid, data.garbage_amount, data.garbage_percentage);
+            })
+            .catch(error => {
+                console.error('Error fetching tenant data:', error);
+            });
+    }
+
+    function updateProgressBar(type, paid, amount, percentage) {
+        const progressBar = document.getElementById(type);
+        const textElement = document.getElementById(type + 'Text');
+        
+        progressBar.value = percentage;
+        textElement.textContent = `$${paid}/$${amount} (${percentage}%)`;
+    }
+
+    // Load messages
+    function loadMessages() {
+        fetch('php/get_messages.php')
+            .then(response => response.json())
+            .then(messages => {
+                const messagesList = document.getElementById('messages-list');
+                messagesList.innerHTML = '';
+                
+                if (messages.length === 0) {
+                    messagesList.innerHTML = '<p>No messages</p>';
+                } else {
+                    messages.forEach(message => {
+                        const messageDiv = document.createElement('div');
+                        messageDiv.className = 'message-item';
+                        messageDiv.innerHTML = `
+                            <div class="message-header">
+                                <strong>Admin</strong>
+                                <span class="message-date">${message.created_at}</span>
+                            </div>
+                            <div class="message-content">${message.message}</div>
+                        `;
+                        messagesList.appendChild(messageDiv);
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Error loading messages:', error);
+            });
+    }
+
+    // Complaint form submission
+    document.getElementById('complaintForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+        
+        fetch('php/submit_complaint.php', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                alert('Complaint submitted successfully!');
+                this.reset();
+                toggleComplaintForm();
+            } else {
+                alert('Error submitting complaint: ' + result.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error submitting complaint.');
+        });
+    });
+
+    function logout() {
+        if (confirm('Are you sure you want to logout?')) {
+            window.location.href = 'php/logout.php';
+        }
+    }
+
+    // Call when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        fetchTenantData();
+    });
+</script>
+
+</body>
+</html>

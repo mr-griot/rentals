@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <title>Admin Dashboard | Cozy Nook</title>
+</head>
+<body>
+    <nav class="nav-bar">
+        <div class="logo">
+            <i class="fa-solid fa-house" style="font-size: 40px;"></i>
+            <h1>The Cozy Nook - Admin</h1>
+        </div>
+        <div class="nav-btns">
+            <button class="join" onclick="showSection('houses')">Manage Houses</button>
+            <a href="php/logout.php"><button class="login">Logout</button></a>
+        </div>
+    </nav>
+
+    <section class="dashboard-container">
+        <h2>Admin Dashboard</h2>
+        <p class="subtitle">Manage bookings, houses, and tenant requests</p>
+        
+        <!-- Navigation Tabs -->
+        <div class="admin-tabs">
+            <button class="tab-btn active" onclick="showSection('dashboard')">Dashboard</button>
+            <button class="tab-btn" onclick="showSection('houses')">Houses</button>
+            <button class="tab-btn" onclick="showSection('tenants')">Tenants</button>
+            <button class="tab-btn" onclick="showSection('bills')">Bills</button>
+            <button class="tab-btn" onclick="showSection('messages')">Messages</button>
+            <button class="tab-btn" onclick="showSection('requests')">Booking Requests</button>
+            <button class="tab-btn" onclick="showSection('complaints')">Complaints</button>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard-section" class="admin-section">
+            <div class="dashboard-grid">
+                <div class="info-card">
+                    <i class="fa-solid fa-clock icon"></i>
+                    <h3>Pending Requests</h3>
+                    <p id="pending-count">0</p>
+                </div>
+
+                <div class="info-card">
+                    <i class="fa-solid fa-home icon"></i>
+                    <h3>Total Houses</h3>
+                    <p id="total-houses">0</p>
+                </div>
+
+                <div class="info-card">
+                    <i class="fa-solid fa-users icon"></i>
+                    <h3>Active Tenants</h3>
+                    <p id="active-tenants">0</p>
+                </div>
+
+                <div class="info-card">
+                    <i class="fa-solid fa-comments icon"></i>
+                    <h3>Complaints</h3>
+                    <p id="complaint-count">0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Houses Management Section -->
+        <div id="houses-section" class="admin-section" style="display: none;">
+            <div class="section-header">
+                <h3>Manage Houses</h3>
+                <button class="join" onclick="showAddHouseForm()">Add New House</button>
+            </div>
+
+            <!-- Add House Form -->
+            <div id="add-house-form" class="form-card" style="display: none;">
+                <h4>Add New House</h4>
+                <form id="houseForm" enctype="multipart/form-data">
+                    <div class="input-form">
+                        <label>House Number</label>
+                        <input type="text" name="house_number" required>
+                    </div>
+                    <div class="input-form">
+                        <label>Title</label>
+                        <input type="text" name="title" >
+                    </div>
+                    <div class="input-form">
+                        <label>Description</label>
+                        <textarea name="description" ></textarea>
+                    </div>
+                    <div class="input-form">
+                        <label>Type</label>
+                        <select name="bedrooms" required>
+                            <option value="Single Room">Single Room</option>
+                            <option value="Bedsitter">Bedsitter</option>
+                            <option value="Studio">Studio</option>
+                            <option value="1 Bedroom">1 Bedroom</option>
+                            <option value="2 Bedrooms">2 Bedrooms</option>
+                            <option value="3 Bedrooms">3 Bedrooms</option>
+                        </select>
+                    </div>
+                    <div class="input-form">
+                        <label>Rent ($)</label>
+                        <input type="number" name="rent" step="0.01" required>
+                    </div>
+                    <div class="input-form">
+                        <label>Floor</label>
+                        <input type="text" name="floor" required>
+                    </div>
+                    <div class="input-form">
+                        <label>House Image</label>
+                        <input type="file" name="house_image" accept="image/*">
+                    </div>
+                    <div class="btn-container">
+                        <button type="submit" class="join">Add House</button>
+                        <button type="button" class="cancel-btn" onclick="hideAddHouseForm()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Houses List -->
+            <div class="dashboard-grid" id="houses-list">
+                <!-- Houses will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Tenants Section -->
+        <div id="tenants-section" class="admin-section" style="display: none;">
+            <h3>Tenant Management</h3>
+            <div class="dashboard-grid" id="tenants-list">
+                <!-- Tenants will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Bills Section -->
+        <div id="bills-section" class="admin-section" style="display: none;">
+            <h3>Bill Management</h3>
+            <div class="form-card">
+                <h4>Set Bills for House</h4>
+                <form id="billForm">
+                    <div class="input-form">
+                        <label>House Number</label>
+                        <select name="house_number" id="bill-house-select" required>
+                            <option value="">Select House</option>
+                        </select>
+                    </div>
+                    <div class="input-form">
+                        <label>Rent Amount ($)</label>
+                        <input type="number" name="rent_amount" step="0.01" required>
+                    </div>
+                    <div class="input-form">
+                        <label>WiFi Bill ($)</label>
+                        <input type="number" name="wifi_amount" step="0.01" required>
+                    </div>
+                    <div class="input-form">
+                        <label>Water Bill ($)</label>
+                        <input type="number" name="water_amount" step="0.01" required>
+                    </div>
+                    <div class="input-form">
+                        <label>Garbage Fee ($)</label>
+                        <input type="number" name="garbage_amount" step="0.01" required>
+                    </div>
+                    <div class="btn-container">
+                        <button type="submit" class="join">Set Bills</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="form-card">
+                <h4>Record Payment</h4>
+                <form id="paymentForm">
+                    <div class="input-form">
+                        <label>House Number</label>
+                        <select name="house_number" id="payment-house-select" required>
+                            <option value="">Select House</option>
+                        </select>
+                    </div>
+                    <div class="input-form">
+                        <label>Rent Paid ($)</label>
+                        <input type="number" name="rent_paid" step="0.01">
+                    </div>
+                    <div class="input-form">
+                        <label>WiFi Paid ($)</label>
+                        <input type="number" name="wifi_paid" step="0.01">
+                    </div>
+                    <div class="input-form">
+                        <label>Water Paid ($)</label>
+                        <input type="number" name="water_paid" step="0.01">
+                    </div>
+                    <div class="input-form">
+                        <label>Garbage Paid ($)</label>
+                        <input type="number" name="garbage_paid" step="0.01">
+                    </div>
+                    <div class="btn-container">
+                        <button type="submit" class="join">Record Payment</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Messages Section -->
+        <div id="messages-section" class="admin-section" style="display: none;">
+            <h3>Send Message to Tenant</h3>
+            <div class="form-card">
+                <form id="messageForm">
+                    <div class="input-form">
+                        <label>House Number</label>
+                        <select name="house_number" id="message-house-select" required>
+                            <option value="">Select House</option>
+                        </select>
+                    </div>
+                    <div class="input-form">
+                        <label>Message</label>
+                        <textarea name="message" required rows="4"></textarea>
+                    </div>
+                    <div class="btn-container">
+                        <button type="submit" class="join">Send Message</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Pending Requests Section -->
+        <div id="requests-section" class="admin-section" style="display: none;">
+            <h3>Pending Booking Requests</h3>
+            <div class="dashboard-grid" id="pending-requests-grid">
+                <!-- Requests will be loaded here -->
+            </div>
+        </div>
+        
+        <!-- Complaints Section -->
+        <div id="complaints-section" class="admin-section" style="display: none;">
+            <h3>Tenant Complaints</h3>
+            <div class="dashboard-grid" id="complaints-grid">
+                <!-- Complaints will be loaded here -->
+            </div>
+        </div>
+    </section>
+
+    <script src="admin.js"></script>
+</body>
+</html>
